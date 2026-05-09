@@ -23,7 +23,9 @@ pub mod soltip {
         register_creator::handle_register_creator(ctx, handle)
     }
 
-    pub fn send_tip(ctx: Context<SendTip>, amount: u64) -> Result<()> {
-        send_tip::handle_send_tip(ctx, amount)
+    /// Send a USDC tip from tipper to creator.
+    /// amount_usdc_micro: amount in micro-USDC (1 USDC = 1_000_000).
+    pub fn send_tip(ctx: Context<SendTip>, amount_usdc_micro: u64) -> Result<()> {
+        send_tip::handle_send_tip(ctx, amount_usdc_micro)
     }
 }

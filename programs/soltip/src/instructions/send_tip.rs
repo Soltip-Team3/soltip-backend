@@ -1,39 +1,96 @@
 use anchor_lang::prelude::*;
-use anchor_lang::system_program::{transfer, Transfer};
-
-use crate::error::ErrorCode;
-use crate::state::Soltip;
+use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
+use crate::state::*;
 
 #[derive(Accounts)]
 pub struct SendTip<'info> {
+    /// Creator's profile PDA — must be already registered.
+    #[account(
+        mut,
+        seeds = [b"creator", creator_authority.key().as_ref()],
+        bump = creator_profile.bump,
+    )]
+    pub creator_profile: Account<'info, CreatorProfile>,
+
+    /// CHECK: creator's wallet — used only as PDA seed, no signing required.
+    pub creator_authority: UncheckedAccount<'info>,
+
+    /// Per-supporter stats PDA. Created on first tip, updated on subsequent tips.
+    #[account(
+        init_if_needed,
+        payer = tipper,
+        space = SupporterStats::LEN,
+        seeds = [b"supporter", creator_profile.key().as_ref(), tipper.key().as_ref()],
+        bump,
+    )]
+    pub supporter_stats: Account<'info, SupporterStats>,
+
+    /// Tipper's USDC associated token account (source of funds).
+    #[account(
+        mut,
+        token::mint = usdc_mint,
+        token::authority = tipper,
+    )]
+    pub tipper_usdc_ata: Account<'info, TokenAccount>,
+
+    /// Creator's USDC associated token account (destination).
+    #[account(
+        mut,
+        token::mint = usdc_mint,
+    )]
+    pub creator_usdc_ata: Account<'info, TokenAccount>,
+
+    pub usdc_mint: Account<'info, Mint>,
+
     #[account(mut)]
-    pub supporter: Signer<'info>,
-    #[account(mut)]
-    pub creator: Account<'info, Soltip>,
-    /// CHECK: validated against creator.authority and only receives lamports.
-    #[account(mut)]
-    pub creator_wallet: UncheckedAccount<'info>,
+    pub tipper: Signer<'info>,
+
+    pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
 }
 
-pub fn handle_send_tip(ctx: Context<SendTip>, amount: u64) -> Result<()> {
-    require!(amount > 0, ErrorCode::InvalidTipAmount);
-    require_keys_eq!(
-        ctx.accounts.creator_wallet.key(),
-        ctx.accounts.creator.authority,
-        ErrorCode::InvalidCreatorWallet
+/// amount_usdc_micro: USDC amount in micro-units (6 decimals). $1 = 1_000_000.
+pub fn handle_send_tip(ctx: Context<SendTip>, amount_usdc_micro: u64) -> Result<()> {
+    require!(amount_usdc_micro > 0, crate::error::ErrorCode::InvalidAmount);
+
+    // ── 1. SPL token transfer (tipper → creator) ──────────────────────────
+    token::transfer_checked(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            TransferChecked {
+                from:      ctx.accounts.tipper_usdc_ata.to_account_info(),
+                mint:      ctx.accounts.usdc_mint.to_account_info(),
+                to:        ctx.accounts.creator_usdc_ata.to_account_info(),
+                authority: ctx.accounts.tipper.to_account_info(),
+            },
+        ),
+        amount_usdc_micro,
+        6, // USDC decimals
+    )?;
+
+    // ── 2. Update SupporterStats ──────────────────────────────────────────
+    let stats = &mut ctx.accounts.supporter_stats;
+    // Initialise fields on first tip (init_if_needed leaves them as zero/default)
+    if stats.creator == Pubkey::default() {
+        stats.creator = ctx.accounts.creator_profile.key();
+        stats.tipper  = ctx.accounts.tipper.key();
+        stats.bump    = ctx.bumps.supporter_stats;
+    }
+    stats.total_tipped = stats.total_tipped.saturating_add(amount_usdc_micro);
+    stats.tip_count    = stats.tip_count.saturating_add(1);
+    stats.badge_level  = SupporterStats::compute_badge_level(stats.total_tipped);
+
+    // ── 3. Update CreatorProfile counters ────────────────────────────────
+    let creator = &mut ctx.accounts.creator_profile;
+    creator.total_tips_received = creator.total_tips_received.saturating_add(amount_usdc_micro);
+    creator.tip_count           = creator.tip_count.saturating_add(1);
+
+    msg!(
+        "Tip: {} micro-USDC → creator {} | badge level: {}",
+        amount_usdc_micro,
+        creator.authority,
+        stats.badge_level
     );
 
-    let cpi_accounts = Transfer {
-        from: ctx.accounts.supporter.to_account_info(),
-        to: ctx.accounts.creator_wallet.to_account_info(),
-    };
-    let cpi_ctx = CpiContext::new(ctx.accounts.system_program.key(), cpi_accounts);
-    transfer(cpi_ctx, amount)?;
-
-    let creator = &mut ctx.accounts.creator;
-    creator.tip_amount = amount;
-    creator.tip_recipient = ctx.accounts.creator_wallet.key();
-    creator.tip_timestamp = Clock::get()?.unix_timestamp;
     Ok(())
 }
