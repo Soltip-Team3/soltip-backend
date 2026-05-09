@@ -22,4 +22,8 @@ pub mod soltip {
     pub fn register_creator(ctx: Context<RegisterCreator>, handle: String) -> Result<()> {
         register_creator::handle_register_creator(ctx, handle)
     }
+
+    pub fn send_tip(ctx: Context<SendTip>, amount: u64) -> Result<()> {
+        send_tip::handle_send_tip(ctx, amount)
+    }
 }
