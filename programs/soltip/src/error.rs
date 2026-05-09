@@ -6,4 +6,6 @@ pub enum ErrorCode {
     CustomError,
     #[msg("Tip amount must be greater than zero")]
     InvalidAmount,
+    #[msg("Creator wallet does not match registered creator")]
+    InvalidCreatorWallet,
 }

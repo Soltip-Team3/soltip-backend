@@ -28,4 +28,9 @@ pub mod soltip {
     pub fn send_tip(ctx: Context<SendTip>, amount_usdc_micro: u64) -> Result<()> {
         send_tip::handle_send_tip(ctx, amount_usdc_micro)
     }
+
+    /// Send a native SOL tip from tipper to creator wallet (lamports).
+    pub fn send_tip_sol(ctx: Context<SendTipSol>, amount_lamports: u64) -> Result<()> {
+        send_tip_sol::handle_send_tip_sol(ctx, amount_lamports)
+    }
 }
