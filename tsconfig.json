@@ -11,5 +11,5 @@
     "moduleResolution": "node",
     "types": ["mocha", "node"]
   },
-  "include": ["programs/**/*.ts", "tests/**/*.ts"]
+  "include": ["programs/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "integrations/**/*.ts"]
 }
