@@ -1,25 +1,13 @@
 /**
- * One-off devnet: create Bubblegum Merkle tree (prints `merkleTree` for `BADGE_MERKLE_TREE`).
- * Run from `soltip/` after the tree-authority keypair exists and is funded on devnet.
+ * Creates a new devnet Bubblegum Merkle tree (prints `merkleTree` for `BADGE_MERKLE_TREE`).
+ * Do not run again unless you deliberately want a second tree — one tree is enough for badges.
  *
- * Next — run (pick one), then give Role 3 the printed `merkleTree` + the same keypair secret (password manager / Vercel), never git.
- * Role 3 sets server env: `BADGE_MERKLE_TREE`, `BADGE_TREE_AUTHORITY_SECRET`, `SOLANA_RPC_URL`, optional `BADGE_API_KEY`.
- * Role 2: `/api/badge` + lib only — no tree secret in the browser.
+ * Still to do (off-git / other roles):
+ * - You: hand Role 3 `BADGE_MERKLE_TREE` + tree authority secret (password manager / Vercel); never commit keypair files or `.env`.
+ * - Role 3: set server env — `BADGE_MERKLE_TREE`, `BADGE_TREE_AUTHORITY_SECRET`, `SOLANA_RPC_URL`, optional `BADGE_API_KEY`.
+ * - Role 2: copy badge API + lib from `integrations/` (see `integrations/README.md`); no tree secret in the browser.
  *
- * If you see `TransactionExpiredBlockheightExceededError` or `socket hang up`, the public devnet RPC timed out.
- * Set `SOLANA_RPC_URL` to a dedicated devnet HTTPS endpoint (Helius, Alchemy, etc.) and run again.
- *
- * PowerShell — keypair file (adjust path):
- *   cd $env:USERPROFILE\Documents\Slynoscode\Solana_Hackathon_26\soltip
- *   $env:SOLANA_RPC_URL = "https://api.devnet.solana.com"
- *   $env:SOLANA_TREE_AUTHORITY_PATH = "C:\path\to\your-badge-tree-authority.json"
- *   npm run create-badge-tree
- *
- * PowerShell — inline secret (paste the whole Solana keypair JSON array on one line):
- *   cd $env:USERPROFILE\Documents\Slynoscode\Solana_Hackathon_26\soltip
- *   $env:SOLANA_RPC_URL = "https://api.devnet.solana.com"
- *   $env:BADGE_TREE_AUTHORITY_SECRET = Get-Content -Raw "C:\path\to\your-badge-tree-authority.json"
- *   npm run create-badge-tree
+ * If this script errors after send, the tx may still finalize — check Explorer for the signature; use a dedicated devnet `SOLANA_RPC_URL` on retry.
  */
 import 'dotenv/config';
 import * as fs from 'fs';
