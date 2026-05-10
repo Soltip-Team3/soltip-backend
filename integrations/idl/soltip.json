@@ -1,0 +1,488 @@
+{
+  "address": "HGT4DoDJ1crx3HM28t1CJBT2KAAzK44y3esrNWCtP1JE",
+  "metadata": {
+    "name": "soltip",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [],
+      "args": []
+    },
+    {
+      "name": "register_creator",
+      "discriminator": [
+        85,
+        3,
+        194,
+        210,
+        164,
+        140,
+        160,
+        195
+      ],
+      "accounts": [
+        {
+          "name": "creator_profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  101,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "handle",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "send_tip",
+      "docs": [
+        "Send a USDC tip from tipper to creator.",
+        "amount_usdc_micro: amount in micro-USDC (1 USDC = 1_000_000)."
+      ],
+      "discriminator": [
+        231,
+        88,
+        56,
+        242,
+        241,
+        6,
+        31,
+        59
+      ],
+      "accounts": [
+        {
+          "name": "creator_profile",
+          "docs": [
+            "Creator's profile PDA — must be already registered."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  101,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator_authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "creator_authority"
+        },
+        {
+          "name": "supporter_stats",
+          "docs": [
+            "Per-supporter stats PDA. Created on first tip, updated on subsequent tips."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  117,
+                  112,
+                  112,
+                  111,
+                  114,
+                  116,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator_profile"
+              },
+              {
+                "kind": "account",
+                "path": "tipper"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tipper_usdc_ata",
+          "docs": [
+            "Tipper's USDC associated token account (source of funds)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "creator_usdc_ata",
+          "docs": [
+            "Creator's USDC associated token account (destination)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "tipper",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount_usdc_micro",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "send_tip_sol",
+      "docs": [
+        "Send a native SOL tip from tipper to creator wallet (lamports)."
+      ],
+      "discriminator": [
+        152,
+        232,
+        28,
+        6,
+        225,
+        255,
+        155,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "creator_profile",
+          "docs": [
+            "Creator profile PDA — must already be registered."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  101,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator_authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "creator_authority",
+          "writable": true
+        },
+        {
+          "name": "supporter_stats",
+          "docs": [
+            "SOL tips use a separate PDA from USDC so `total_tipped` stays in lamports only."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  117,
+                  112,
+                  112,
+                  111,
+                  114,
+                  116,
+                  101,
+                  114,
+                  95,
+                  115,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator_profile"
+              },
+              {
+                "kind": "account",
+                "path": "tipper"
+              }
+            ]
+          }
+        },
+        {
+          "name": "creator_sol_totals",
+          "docs": [
+            "Per-creator SOL aggregates (lamports) — separate from USDC fields on `CreatorProfile`."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  101,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  115,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator_profile"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tipper",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount_lamports",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "CreatorProfile",
+      "discriminator": [
+        251,
+        250,
+        184,
+        111,
+        214,
+        178,
+        32,
+        221
+      ]
+    },
+    {
+      "name": "CreatorSolTotals",
+      "discriminator": [
+        84,
+        250,
+        149,
+        60,
+        228,
+        180,
+        191,
+        167
+      ]
+    },
+    {
+      "name": "SupporterStats",
+      "discriminator": [
+        195,
+        201,
+        78,
+        124,
+        250,
+        12,
+        83,
+        18
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "CustomError",
+      "msg": "Custom error message"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidAmount",
+      "msg": "Tip amount must be greater than zero"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidCreatorWallet",
+      "msg": "Creator wallet does not match registered creator"
+    }
+  ],
+  "types": [
+    {
+      "name": "CreatorProfile",
+      "docs": [
+        "PDA seeds: [b\"creator\", authority.key()]",
+        "Stores aggregate stats for a registered creator (USDC tips only in `total_tips_received`)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "total_tips_received",
+            "type": "u64"
+          },
+          {
+            "name": "tip_count",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreatorSolTotals",
+      "docs": [
+        "PDA seeds: `[b\"creator_sol\", creator_profile.key()]`",
+        "Cumulative native SOL tips for one creator profile (separate from USDC totals)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creator_profile",
+            "type": "pubkey"
+          },
+          {
+            "name": "total_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "tip_count",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SupporterStats",
+      "docs": [
+        "PDA seeds: USDC tips `[b\"supporter\", ...]`; SOL tips `[b\"supporter_sol\", ...]`.",
+        "Tracks cumulative tips from one supporter to one creator (units match the instruction)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "tipper",
+            "type": "pubkey"
+          },
+          {
+            "name": "total_tipped",
+            "type": "u64"
+          },
+          {
+            "name": "tip_count",
+            "type": "u64"
+          },
+          {
+            "name": "badge_level",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "SEED",
+      "type": "string",
+      "value": "\"anchor\""
+    }
+  ]
+}
